@@ -1,0 +1,40 @@
+[package]
+name = "vcm-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Pull-based media player library, ported to unsafe Rust from vcm (Chromium //media shaped)"
+license = "MIT"
+
+[lib]
+name = "vcm"
+path = "src/lib.rs"
+# Rust consumers link this crate as a dynamic library; rlib lets the bundled
+# vcmplay binary link the same code statically.
+crate-type = ["dylib", "rlib"]
+doctest = false
+
+[[bin]]
+name = "vcmplay"
+path = "src/bin/vcmplay.rs"
+
+[[bench]]
+name = "vcm_bench"
+harness = false
+
+[features]
+default = []
+# Use the SDL audio sink instead of the default pure-Rust cpal sink in
+# vcmplay, tests and benches.
+sdl-audio = []
+
+[dependencies]
+cpal = "0.15.3"
+stabby = "72.1.16"
+
+[build-dependencies]
+bindgen = "0.72.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
