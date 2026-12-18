@@ -271,7 +271,7 @@ impl AudioDecoder for FfmpegAudioDecoder {
                 self.swr,
                 out_planes.as_mut_ptr(),
                 (*self.frame).nb_samples,
-                (*self.frame).extended_data as *const *const u8,
+                (*self.frame).extended_data as *mut *const u8,
                 (*self.frame).nb_samples,
             );
             if converted < 0 {

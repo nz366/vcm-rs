@@ -1,5 +1,8 @@
 # vcm-rs - vibecoded chromium media, in unsafe Rust
 
+> **Warning:** Linux only. Although the public API is safe Rust, the FFmpeg/SDL2
+> FFI and audio callbacks use `unsafe` code.
+
 A audio pull-based media player library and demo player: libavformat/libavcodec for
 demuxing and decoding, SDL2 for output. It is a direct port of a C++ `vcm`
 project, which is itself shaped after Chromium's `//media` stack. The C++ call
@@ -148,8 +151,17 @@ slower than playback because every frame is read back and written as PPM.
 
 Needs a Rust toolchain, `pkg-config`, libclang (for bindgen), and the
 development packages for libavformat, libavcodec, libavutil, libswscale,
-libswresample and SDL2. The build script asks `pkg-config` for include and link
-flags; set `PKG_CONFIG_PATH` for a non-system sysroot, or
+libswresample, SDL2 and ALSA (required by the default cpal audio sink). On
+Ubuntu, install the native build dependencies with:
+
+```sh
+sudo apt install build-essential pkg-config libclang-dev libavformat-dev \
+  libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libsdl2-dev \
+  libasound2-dev
+```
+
+The build script asks `pkg-config` for include and link flags; set
+`PKG_CONFIG_PATH` for a non-system sysroot, or
 `VCM_FFMPEG_INCLUDE_DIR` as an extra FFmpeg include directory. If the crates
 are already vendored/cached, keep `--offline`; otherwise drop it.
 
@@ -231,3 +243,23 @@ for the audio-only decoder path. If `just test` is given a clip, it exports
 M4A passes with `VCM_AUDIO_ONLY`. `vcmplay` was also run with the SDL dummy video
 and audio drivers for timed playback and PPM capture, and audio-only playback
 through the same `VCMRenderer::advance` loop.
+
+## Publish to crates.io
+
+Commit the release changes and make sure the version in `Cargo.toml` has not
+already been published. Then authenticate and verify the package before
+publishing:
+
+```sh
+cargo login
+cargo publish --dry-run
+cargo publish
+```
+
+The dry run builds the package, so the native dependencies listed under
+[Build](#build) must be installed first.
+
+## License
+
+Licensed under either the Apache License, Version 2.0 or the MIT license, at
+your option. See [LICENSE-APACHE](LICENSE-APACHE) and [LICENSE-MIT](LICENSE-MIT).
